@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// defining the model 
+model User {
+  userId   Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+
+  posts    Post[]
+  comments Comment[] // back-relation for Comment.user
+  likes    PostLike[] // back-relation for PostLike.user
+}
+
+model Post {
+  postId    Int      @id @default(autoincrement())
+  title     String
+  content   String
+  userFK    Int
+  user      User     @relation(fields: [userFK], references: [userId])
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+
+  likes    PostLike[]
+  comments Comment[]
+}
+
+model Comment {
+  commentId   Int    @id @default(autoincrement())
+  comment     String
+  postfk      Int
+  postcomment Post   @relation(fields: [postfk], references: [postId])
+  userFK      Int
+  user        User   @relation(fields: [userFK], references: [userId])
+}
+
+model PostLike {
+  likeId Int @id @default(autoincrement())
+  likes  Int
+  postfk Int
+
+  post      Post     @relation(fields: [postfk], references: [postId])
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+  userFK    Int
+  user      User     @relation(fields: [userFK], references: [userId])
+
+  @@unique([userFK, postfk])
+}
